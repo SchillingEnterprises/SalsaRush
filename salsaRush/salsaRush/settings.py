@@ -22,6 +22,26 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 
 
+def env_nonnegative_int(name: str, default: int = 0) -> int:
+    """Parse a non-negative integer setting and fail closed on invalid input."""
+    value = os.environ.get(name)
+    if value is None:
+        return default
+
+    try:
+        parsed = int(value.strip())
+    except ValueError as exc:
+        raise ImproperlyConfigured(
+            f"{name} must be a non-negative integer."
+        ) from exc
+
+    if parsed < 0:
+        raise ImproperlyConfigured(
+            f"{name} must be a non-negative integer."
+        )
+    return parsed
+
+
 DEBUG = env_bool("DJANGO_DEBUG", False)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY or not SECRET_KEY.strip():
@@ -197,8 +217,8 @@ CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", not DEBUG)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
-SECURE_HSTS_SECONDS = int(
-    os.environ.get("DJANGO_HSTS_SECONDS", "31536000" if not DEBUG else "0")
+SECURE_HSTS_SECONDS = env_nonnegative_int(
+    "DJANGO_HSTS_SECONDS", 31_536_000 if not DEBUG else 0
 )
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_HSTS_INCLUDE_SUBDOMAINS", False)
 SECURE_HSTS_PRELOAD = env_bool("DJANGO_HSTS_PRELOAD", False)
