@@ -20,7 +20,16 @@ ENV/
 *.pem
 *.key
 
-# Django runtime output (keep existing committed database)
+# Local SQLite databases and transient journals. The historical tracked
+# salsaRush/db.sqlite3 is preserved and protected by an explicit CI owner-approval gate.
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Django runtime output
 *.log
 staticfiles/
 media/
