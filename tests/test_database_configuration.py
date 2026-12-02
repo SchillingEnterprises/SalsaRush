@@ -62,6 +62,72 @@ class DatabaseConfigurationTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, msg=result.stderr)
 
+    def test_hsts_max_age_requires_a_nonnegative_integer(self):
+        base = {
+            "DJANGO_SETTINGS_MODULE": "salsaRush.settings",
+            "DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
+            "DJANGO_DEBUG": "false",
+            "DJANGO_DB_ENGINE": "postgresql",
+            "DJANGO_DB_NAME": "salsa-rush-ci",
+            "DJANGO_DB_USER": "salsa-rush-ci",
+            "DJANGO_DB_PASSWORD": "ci-only-not-a-real-password",
+            "DJANGO_DB_HOST": "db.example.test",
+            "DJANGO_DB_SSLMODE": "verify-full",
+            "PYTHONPATH": str(ROOT / "salsaRush"),
+        }
+        command = [
+            sys.executable,
+            "-c",
+            "from django.conf import settings; print(settings.SECURE_HSTS_SECONDS)",
+        ]
+
+        default_env = os.environ.copy()
+        default_env.pop("DJANGO_HSTS_SECONDS", None)
+        default_env.update(base)
+        result = subprocess.run(
+            command,
+            cwd=ROOT / "salsaRush",
+            env=default_env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertEqual(result.stdout.strip(), "31536000")
+
+        for value in ("0", "31536000"):
+            with self.subTest(valid_value=value):
+                env = os.environ.copy()
+                env.update({**base, "DJANGO_HSTS_SECONDS": value})
+                result = subprocess.run(
+                    command,
+                    cwd=ROOT / "salsaRush",
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, msg=result.stderr)
+                self.assertEqual(result.stdout.strip(), value)
+
+        for value in ("not-an-integer", "-1", "-31536000", ""):
+            with self.subTest(invalid_value=value):
+                env = os.environ.copy()
+                env.update({**base, "DJANGO_HSTS_SECONDS": value})
+                result = subprocess.run(
+                    command,
+                    cwd=ROOT / "salsaRush",
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(
+                    "DJANGO_HSTS_SECONDS must be a non-negative integer",
+                    result.stderr,
+                )
+
     def test_hsts_subdomain_protection_is_opt_in_by_default(self):
         env = os.environ.copy()
         env.pop("DJANGO_HSTS_INCLUDE_SUBDOMAINS", None)
