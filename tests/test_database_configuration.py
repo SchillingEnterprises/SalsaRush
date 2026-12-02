@@ -314,5 +314,46 @@ class DatabaseConfigurationTests(unittest.TestCase):
         self.assertIn('password = models.CharField(max_length=100, editable=False)', models)
 
 
+    def test_only_the_owner_protected_sqlite_database_is_tracked(self):
+        result = subprocess.run(
+            ["git", "ls-files"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        database_suffixes = (
+            ".sqlite",
+            ".sqlite3",
+            ".db",
+            ".sqlite3-journal",
+            ".sqlite3-wal",
+            ".sqlite3-shm",
+        )
+        tracked_databases = sorted(
+            path
+            for path in result.stdout.splitlines()
+            if path.lower().endswith(database_suffixes)
+        )
+        self.assertEqual(
+            tracked_databases,
+            ["salsaRush/db.sqlite3"],
+            "Do not add SQLite databases or sidecar files to the public repository.",
+        )
+
+    def test_gitignore_excludes_new_sqlite_databases_and_sidecars(self):
+        ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        for pattern in (
+            "*.sqlite",
+            "*.sqlite3",
+            "*.db",
+            "*.sqlite3-journal",
+            "*.sqlite3-wal",
+            "*.sqlite3-shm",
+        ):
+            with self.subTest(pattern=pattern):
+                self.assertIn(pattern, ignore)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
