@@ -39,3 +39,17 @@ media/
 .idea/**/tasks.xml
 .DS_Store
 Thumbs.db
+
+# --- Dec 2026 hygiene additions (secrets, caches, OS/editor/AI local state) ---
+!.env.sample
+!.env.template
+.coverage
+._*
+Desktop.ini
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache*/
