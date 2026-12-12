@@ -1,5 +1,7 @@
 # Salsa Rush
 
+[![CI](https://github.com/SchillingEnterprises/SalsaRush/actions/workflows/django.yml/badge.svg)](https://github.com/SchillingEnterprises/SalsaRush/actions/workflows/django.yml)
+
 A Django-powered dance and event concept with a public event calendar and staff-managed publishing workflow.
 
 ## Current scope
@@ -61,3 +63,19 @@ The committed SQLite file and existing migration history have been preserved. CI
 ### PostgreSQL deployment configuration
 
 Set `DJANGO_DB_ENGINE=postgresql` and provide `DJANGO_DB_NAME`, `DJANGO_DB_USER`, `DJANGO_DB_PASSWORD`, and `DJANGO_DB_HOST`; `DJANGO_DB_PORT` defaults to `5432`. `DJANGO_DB_SSLMODE` defaults to `verify-full` and accepts only `verify-ca` or `verify-full`. `DJANGO_DB_CONN_MAX_AGE` defaults to `60` and is bounded to `0–3600` seconds. `DJANGO_HSTS_SECONDS` defaults to one year in non-debug mode (zero in debug mode) and must be a non-negative integer. Load the password and any CA path from a secret manager; do not commit them. SQLite is permitted only with `DJANGO_DEBUG=true`, and a non-debug process fails closed if PostgreSQL settings are missing. CI runs local tests with a disposable SQLite database in debug mode and a synthetic certificate-verified PostgreSQL configuration for the production deployment check; it never writes to the tracked database.
+
+## Tech stack
+
+Python · Django.
+
+## Project structure
+
+`salsaRush/` Django project · `requirements.txt` · `tests/` checks.
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes small and reviewed, preserve historical/archival material unless a change explicitly targets it, never commit secrets or real `.env` values (use the example env file where one exists), and run the repository's existing checks before opening a pull request.
+
+## License
+
+Licensed under the [GPL-3.0](LICENSE) license — see the `LICENSE` file for the full text.
