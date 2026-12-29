@@ -343,7 +343,7 @@ class DatabaseConfigurationTests(unittest.TestCase):
 
     def test_psycopg_is_in_active_runtime(self):
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
-        self.assertIn("psycopg[binary]==3.3.9", requirements)
+        self.assertIn("psycopg[binary]==3.3.11", requirements)
 
     def test_ci_uses_disposable_sqlite_and_excludes_tracked_database_blob(self):
         workflow = (ROOT / ".github/workflows/django.yml").read_text(encoding="utf-8")
